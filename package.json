@@ -1,0 +1,7 @@
+{
+  "name":"labcontrol-microservices",
+  "version":"1.0.0",
+  "private":true,
+  "scripts":{"start:gateway":"node gateway.js","start:service":"node services/service.js"},
+  "dependencies":{"express":"^4.21.2","pg":"^8.13.1","jsonwebtoken":"^9.0.2","bcryptjs":"^2.4.3","http-proxy-middleware":"^3.0.3"}
+}
