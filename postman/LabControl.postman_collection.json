@@ -1,0 +1,21 @@
+{
+  "info":{"name":"LabControl API","schema":"https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "variable":[{"key":"baseUrl","value":"http://localhost:3000"},{"key":"token","value":""},{"key":"loanId","value":"1"}],
+  "item":[
+    {"name":"Autenticación","item":[
+      {"name":"Login alumno","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"username\":\"2023211850\",\"password\":\"LabControl2026!\"}"},"url":"{{baseUrl}}/api/auth/login"}}
+    ]},
+    {"name":"Inventario","item":[
+      {"name":"Listar equipos","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/api/inventory/items"}},
+      {"name":"Crear equipo (admin/encargado)","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"code\":\"HDM-TEST-01\",\"name\":\"Cable HDMI de prueba\",\"category\":\"Cables\",\"brand\":\"Genérico\",\"location\":\"Laboratorio 1\"}"},"url":"{{baseUrl}}/api/inventory/items"}}
+    ]},
+    {"name":"Préstamos","item":[
+      {"name":"Crear solicitud (alumno)","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"item_id\":1,\"due_at\":\"2027-01-20\",\"purpose\":\"Práctica académica\"}"},"url":"{{baseUrl}}/api/loans"}},
+      {"name":"Consultar préstamos","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/api/loans"}},
+      {"name":"Autorizar solicitud (docente)","request":{"method":"PATCH","header":[{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"action\":\"approve\",\"note\":\"Autorizado\"}"},"url":"{{baseUrl}}/api/loans/{{loanId}}/action"}}
+    ]},
+    {"name":"Auditoría","item":[
+      {"name":"Consultar historial (admin/encargado/supervisor)","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/api/audit/events"}}
+    ]}
+  ]
+}
