@@ -17,7 +17,9 @@ Descomprime `LabControl.zip`, abre una terminal dentro de la carpeta `LabControl
 
 ```bash
 cp .env.example .env
-# Edita .env y cambia DB_PASSWORD y JWT_SECRET antes de cualquier uso real.
+nano .env
+# Define DB_PASSWORD y JWT_SECRET con valores largos y únicos (solo letras y números).
+docker compose config
 docker compose up -d --build
 docker compose ps
 ```
@@ -28,11 +30,31 @@ Abre en el navegador:
 http://localhost:3000
 ```
 
+Para comprobar que Gateway y los cuatro microservicios respondan:
+
+```bash
+curl -i http://localhost:3000/health
+```
+
+La respuesta debe indicar `"status":"ok"` y `"ok":true` para auth, inventory, loans y audit. Si devuelve `503`, la respuesta identifica el microservicio que no está disponible.
+
 Para ver los registros:
 
 ```bash
-docker compose logs -f
+docker compose logs --tail=150
+docker compose logs -f loan-service gateway
 ```
+
+Para reconstruir la aplicación después de actualizar el código, conservando la base de datos:
+
+```bash
+docker compose down
+docker compose up -d --build --force-recreate
+docker compose ps
+curl -i http://localhost:3000/health
+```
+
+**No ejecutes `docker compose down -v` para una actualización normal:** esa opción borra el volumen de PostgreSQL y todos los préstamos, usuarios y movimientos guardados.
 
 Para detener sin borrar la base de datos:
 
@@ -47,7 +69,7 @@ docker compose down -v
 docker compose up -d --build
 ```
 
-La primera inicialización puede tardar un poco mientras PostgreSQL crea las tablas y se cargan los datos iniciales.
+La primera inicialización puede tardar un poco mientras PostgreSQL crea las tablas y se cargan los datos iniciales. El Gateway espera a que los microservicios superen sus healthchecks antes de aceptar tráfico. Los servicios reintentan la conexión a PostgreSQL durante el arranque.
 
 ## 3. Cuentas de demostración
 
@@ -102,7 +124,7 @@ Estados de solicitud: `REQUESTED`, `APPROVED`, `REJECTED`, `DELIVERED`, `RETURNE
 | audit-service | 3004 | Bitácora de eventos |
 | PostgreSQL | 5432 interno | Persistencia |
 
-El navegador se comunica únicamente con el Gateway. Los servicios de dominio tienen contenedores y procesos independientes. En esta versión académica, los servicios comparten una instancia PostgreSQL y cada servicio escribe sus propias tablas; para una implantación institucional se recomienda separar bases de datos por servicio, añadir mensajería/eventos y formalizar compensaciones de la saga de préstamo.
+El navegador se comunica únicamente con el Gateway. El enrutamiento del Gateway reconstruye explícitamente la ruta `/loans` que Express elimina al montar el proxy `/api/loans`; esto evita que `GET /api/loans` y las acciones sobre préstamos terminen en una ruta raíz inexistente. Los servicios de dominio tienen contenedores y procesos independientes. En esta versión académica, los servicios comparten una instancia PostgreSQL y cada servicio escribe sus propias tablas; para una implantación institucional se recomienda separar bases de datos por servicio, añadir mensajería/eventos y formalizar compensaciones de la saga de préstamo.
 
 ## 6. API REST
 

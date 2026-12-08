@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS items (
 );
 CREATE TABLE IF NOT EXISTS loans (
  id SERIAL PRIMARY KEY, item_id INTEGER NOT NULL REFERENCES items(id), student_id INTEGER NOT NULL REFERENCES users(id),
- teacher_id INTEGER REFERENCES users(id), attendant_id INTEGER REFERENCES users(id),
+ teacher_id INTEGER REFERENCES users(id), reviewer_id INTEGER REFERENCES users(id), attendant_id INTEGER REFERENCES users(id),
  purpose TEXT NOT NULL, requested_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), due_at DATE NOT NULL,
  status TEXT NOT NULL DEFAULT 'REQUESTED' CHECK(status IN ('REQUESTED','APPROVED','REJECTED','DELIVERED','RETURNED','OVERDUE')),
  teacher_note TEXT DEFAULT '', delivery_condition TEXT DEFAULT '', return_condition TEXT DEFAULT '', returned_at TIMESTAMPTZ
@@ -27,3 +27,5 @@ CREATE TABLE IF NOT EXISTS incidents (
  kind TEXT NOT NULL, description TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'OPEN',
  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE INDEX IF NOT EXISTS loans_reviewer_status_idx ON loans(reviewer_id,status);
